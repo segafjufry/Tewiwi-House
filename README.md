@@ -43,6 +43,22 @@ Ekosistem aplikasi web terintegrasi untuk operasional, pemesanan, manajemen prod
 
 ---
 
+## ✅ Prasyarat
+
+Pastikan semua perangkat lunak berikut sudah terpasang sebelum memulai:
+
+| Perangkat Lunak | Versi Minimum | Kegunaan |
+| :--- | :--- | :--- |
+| **Node.js** | 20+ | Menjalankan backend API dan frontend dev server |
+| **npm** | 10+ | Manajer paket JavaScript (disertakan bersama Node.js) |
+| **Python** | 3.11+ | Menjalankan forecast service (FastAPI + XGBoost) |
+| **pip** | — | Manajer paket Python (disertakan bersama Python) |
+| **PostgreSQL** | 14+ | Database lokal untuk pengembangan dan tes |
+
+> **Catatan:** Tes integrasi backend membutuhkan koneksi ke database PostgreSQL sungguhan. Tanpa itu, semua tes akan dilewati secara otomatis (bukan gagal). Lihat bagian [Menjalankan Tes](#-menjalankan-tes) di bawah untuk detailnya.
+
+---
+
 ## 🚀 Panduan Instalasi Lokal
 
 Ikuti langkah berikut untuk menjalankan repositori utama di lingkungan lokal:
@@ -92,6 +108,41 @@ Ikuti langkah berikut untuk menjalankan repositori utama di lingkungan lokal:
    pip install -r requirements.txt
    uvicorn forecast_api:app --host 127.0.0.1 --port 8000
    ```
+
+---
+
+## 🧪 Menjalankan Tes
+
+### Menyiapkan Database Tes
+
+Tes integrasi backend membutuhkan database PostgreSQL tersendiri — terpisah dari database utama agar data tidak tercampur. Setiap tes membuat dan menghapus skemanya sendiri secara otomatis.
+
+**1. Buat database tes di PostgreSQL lokal:**
+```sql
+CREATE USER tewiwi WITH PASSWORD 'tewiwi';
+CREATE DATABASE tewiwi_test OWNER tewiwi;
+```
+
+**2. Jalankan tes:**
+```bash
+cd backend
+TEST_DATABASE_URL=postgresql://tewiwi:tewiwi@localhost:5432/tewiwi_test npm test
+```
+
+Jika `TEST_DATABASE_URL` tidak diisi, semua tes akan dilewati secara otomatis dengan pesan:
+```
+set TEST_DATABASE_URL untuk menjalankan tes yang memakai PostgreSQL
+```
+
+### Apa yang Diuji
+
+| File Tes | Cakupan |
+| :--- | :--- |
+| `test/api.test.js` | HTTP endpoints, CORS, rate limiting, alur pemesanan |
+| `test/hardening.test.js` | Security headers, validasi input, batas ukuran request |
+| `test/services.test.js` | Logika bisnis: kalkulasi harga, manajemen slot |
+| `test/payment.test.js` | Kalkulasi pembayaran, format WhatsApp URL |
+| `test/modelArtifact.test.js` | Integritas file model XGBoost (`.joblib`) |
 
 ---
 
